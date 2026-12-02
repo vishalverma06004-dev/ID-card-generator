@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ID Card Generator</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f5fb;--panel:#fff;--text:#161a2e;--muted:#5d6382;--line:#d9dcee;--accent:#5b5bf0;--field:#f8f9fe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f1c;--panel:#161931;--text:#e9ebfa;--muted:#9aa0c4;--line:#2a2e52;--accent:#8b8bff;--field:#0f1226}}
+:root[data-theme="dark"]{--bg:#0d0f1c;--panel:#161931;--text:#e9ebfa;--muted:#9aa0c4;--line:#2a2e52;--accent:#8b8bff;--field:#0f1226}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 4px}
+label:first-child{margin-top:0}
+input[type=text],input[type=tel],input[type=email],input[type=file]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text);font-size:.95rem}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.9rem;color:var(--text);cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--accent)}
+button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(135deg,#4f7cff,#8a4fff);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.note{font-size:.8rem;color:var(--muted);margin:10px 0 0;min-height:1em}
+.stage{display:flex;justify-content:center;overflow-x:auto;padding:4px}
+/* ID card (fixed look, same in light/dark and in export) */
+#card{width:320px;height:500px;flex:none;border-radius:20px;overflow:hidden;position:relative;color:#fff;
+background:linear-gradient(160deg,#141a3f 0%,#2b1b63 60%,#4a2a9a 100%);box-shadow:0 12px 30px rgba(20,20,70,.35);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.hd{height:120px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);padding:18px 20px;text-align:center;position:relative}
+.org{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.tag{font-size:10px;letter-spacing:3px;opacity:.85;margin-top:4px}
+.slot{position:absolute;left:50%;top:6px;width:44px;height:6px;margin-left:-22px;border-radius:3px;background:rgba(0,0,0,.35)}
+.ph{width:118px;height:118px;border-radius:50%;border:4px solid #fff;background:#252a5a;margin:-62px auto 0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#c9ccff}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{text-align:center;font-size:22px;font-weight:700;margin-top:12px;padding:0 16px;word-break:break-word}
+.pf{text-align:center;margin-top:6px}
+.pf span{display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.info{margin:16px 24px 0;font-size:13px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.ln b{font-weight:600;opacity:.7;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding-top:1px}
+.ln em{font-style:normal;text-align:right;word-break:break-all}
+.bar{position:absolute;left:24px;right:24px;bottom:18px;height:34px;border-radius:4px;opacity:.9;
+background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px,#fff 8px 11px,transparent 11px 13px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ID Card Generator</h1>
+  <p class="sub">Details bharo, card live ban jayega. Email automatically <b>xxxx@domain</b> ban jata hai.</p>
+  <div class="grid">
+    <div class="panel">
+      <label for="org">Organization / College</label>
+      <input type="text" id="org" value="Your Organization" maxlength="30">
+      <label for="name">Full name</label>
+      <input type="text" id="name" value="Vishal Verma" maxlength="30">
+      <label for="prof">Profession / Designation</label>
+      <input type="text" id="prof" value="Software Developer" maxlength="32">
+      <div class="row">
+        <div><label for="idno">ID number</label><input type="text" id="idno" value="ID-2026-0001" maxlength="20"></div>
+        <div><label for="phone">Phone number</label><input type="tel" id="phone" value="+91 9876543210" maxlength="18"></div>
+      </div>
+      <label for="email">Email (kuch bhi, e.g. name@gmail.com)</label>
+      <input type="email" id="email" value="yourname@gmail.com" maxlength="60">
+      <label for="photo">Photo (optional)</label>
+      <input type="file" id="photo" accept="image/*">
+      <label class="chk"><input type="checkbox" id="hideMail" checked> Email hide karo (xxxx@domain)</label>
+      <label class="chk"><input type="checkbox" id="hidePh"> Phone hide karo (sirf last 4 digits)</label>
+      <button id="dl" type="button">Download PNG</button>
+      <p class="note" id="msg"></p>
+    </div>
+    <div class="stage">
+      <div id="card">
+        <div class="hd"><div class="slot"></div><div class="org" id="cOrg"></div><div class="tag">IDENTITY CARD</div></div>
+        <div class="ph" id="cPh"></div>
+        <div class="nm" id="cName"></div>
+        <div class="pf"><span id="cProf"></span></div>
+        <div class="info">
+          <div class="ln"><b>ID No.</b><em id="cId"></em></div>
+          <div class="ln"><b>Phone</b><em id="cPhone"></em></div>
+          <div class="ln"><b>Email</b><em id="cMail"></em></div>
+        </div>
+        <div class="bar"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var photoURL="";
+  function maskEmail(v){
+    v=(v||"").trim();
+    var at=v.indexOf("@");
+    var dom=at>-1&&v.slice(at+1)?v.slice(at+1):"gmail.com";
+    return "xxxx@"+dom;
+  }
+  function maskPhone(v){
+    var d=(v||"").replace(/\D/g,"");
+    if(d.length<5)return v||"";
+    var last=d.slice(-4);
+    var prefix=(v.trim().charAt(0)==="+")?v.trim().split(/[\s-]/)[0]+" ":"";
+    return prefix+"xxxxxx"+last;
+  }
+  function render(){
+    $("cOrg").textContent=$("org").value||"Organization";
+    $("cName").textContent=$("name").value||"Your Name";
+    $("cProf").textContent=$("prof").value||"Profession";
+    $("cId").textContent=$("idno").value||"-";
+    var ph=$("phone").value;
+    $("cPhone").textContent=$("hidePh").checked?maskPhone(ph):(ph||"-");
+    var em=$("email").value;
+    $("cMail").textContent=$("hideMail").checked?maskEmail(em):(em||"-");
+    var box=$("cPh");
+    box.textContent="";
+    if(photoURL){var im=document.createElement("img");im.src=photoURL;im.alt="";box.appendChild(im);}
+    else{box.textContent=(($("name").value||"?").trim().charAt(0)||"?").toUpperCase();}
+  }
+  ["org","name","prof","idno","phone","email","hideMail","hidePh"].forEach(function(i){
+    $(i).addEventListener("input",render);$(i).addEventListener("change",render);
+  });
+  $("photo").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(!f){photoURL="";render();return;}
+    var r=new FileReader();
+    r.onload=function(){photoURL=r.result;render();};
+    r.readAsDataURL(f);
+  });
+  render();
+
+  var dlApi=null;
+  if(window.claude&&window.claude.use){
+    window.claude.use("downloads").then(function(d){dlApi=d;if(!d){$("msg").textContent="Download yahan available nahi hai, card ka screenshot le lo.";}}).catch(function(){});
+  }
+  $("dl").addEventListener("click",function(){
+    var msg=$("msg"),btn=$("dl");
+    if(typeof html2canvas!=="function"){msg.textContent="Export library load nahi hui. Screenshot le lo.";return;}
+    if(!dlApi){msg.textContent="Download yahan available nahi hai, card ka screenshot le lo.";return;}
+    btn.disabled=true;msg.textContent="Card ban raha hai...";
+    html2canvas($("card"),{scale:3,backgroundColor:null}).then(function(cv){
+      cv.toBlob(function(blob){
+        if(!blob){btn.disabled=false;msg.textContent="Export fail ho gaya.";return;}
+        var nm=($("name").value||"card").trim().replace(/[^\w]+/g,"-").toLowerCase()||"card";
+        dlApi.save({filename:"id-card-"+nm+".png",data:blob}).then(function(){
+          msg.textContent="Saved!";
+        }).catch(function(err){
+          msg.textContent=(err&&err.code==="declined")?"Download cancel hua.":"Save nahi ho paya.";
+        }).then(function(){btn.disabled=false;});
+      },"image/png");
+    }).catch(function(){btn.disabled=false;msg.textContent="Export fail ho gaya.";});
+  });
+})();
+</script>
+</body>
+</html>
